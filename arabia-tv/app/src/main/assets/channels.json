@@ -1,0 +1,578 @@
+[
+  {
+    "id": "aoula",
+    "name": "Al Aoula",
+    "arabic": "الأولى",
+    "country": "MA",
+    "category": "General",
+    "official": "https://snrtlive.ma/ar/al-aoula",
+    "stream": ""
+  },
+  {
+    "id": "arryadia",
+    "name": "Arryadia",
+    "arabic": "الرياضية",
+    "country": "MA",
+    "category": "Sports",
+    "official": "https://snrtlive.ma/ar/arryadia",
+    "stream": ""
+  },
+  {
+    "id": "thaqafia",
+    "name": "Athaqafia",
+    "arabic": "الثقافية",
+    "country": "MA",
+    "category": "Culture",
+    "official": "https://snrtlive.ma/ar/athaqafia",
+    "stream": ""
+  },
+  {
+    "id": "maghribia",
+    "name": "Al Maghribia",
+    "arabic": "المغربية",
+    "country": "MA",
+    "category": "General",
+    "official": "https://snrtlive.ma/ar/almaghribia",
+    "stream": ""
+  },
+  {
+    "id": "assadissa",
+    "name": "Assadissa",
+    "arabic": "السادسة",
+    "country": "MA",
+    "category": "Religion",
+    "official": "https://snrtlive.ma/ar/assadissa",
+    "stream": ""
+  },
+  {
+    "id": "tamazight",
+    "name": "Tamazight",
+    "arabic": "تمازيغت",
+    "country": "MA",
+    "category": "Culture",
+    "official": "https://snrtlive.ma/ar/tamazight",
+    "stream": ""
+  },
+  {
+    "id": "laayoune",
+    "name": "Laayoune TV",
+    "arabic": "العيون",
+    "country": "MA",
+    "category": "General",
+    "official": "https://snrtlive.ma/ar/laayoune",
+    "stream": ""
+  },
+  {
+    "id": "aflam",
+    "name": "Aflam TV",
+    "arabic": "أفلام تي في",
+    "country": "MA",
+    "category": "General",
+    "official": "https://snrtlive.ma/ar/aflam-tv",
+    "stream": ""
+  },
+  {
+    "id": "2m",
+    "name": "2M",
+    "arabic": "دوزيم",
+    "country": "MA",
+    "category": "General",
+    "official": "https://2m.ma/",
+    "stream": ""
+  },
+  {
+    "id": "medi1",
+    "name": "Medi 1 TV",
+    "arabic": "ميدي 1 تي في",
+    "country": "MA",
+    "category": "News",
+    "official": "https://www.medi1tv.com/fr/live",
+    "stream": "https://cdn.live.easybroadcast.io/abr_corp/83_medi1tv-arabic_g90v4ec/playlist.m3u8"
+  },
+  {
+    "id": "entv",
+    "name": "ENTV",
+    "arabic": "الأرضية الجزائرية",
+    "country": "DZ",
+    "category": "General",
+    "official": "https://www.entv.dz/",
+    "stream": ""
+  },
+  {
+    "id": "canalalgerie",
+    "name": "Canal Algérie",
+    "arabic": "كنال ألجيري",
+    "country": "DZ",
+    "category": "General",
+    "official": "https://www.entv.dz/",
+    "stream": ""
+  },
+  {
+    "id": "algerie3",
+    "name": "Algérie 3",
+    "arabic": "الجزائرية الثالثة",
+    "country": "DZ",
+    "category": "General",
+    "official": "https://www.entv.dz/",
+    "stream": ""
+  },
+  {
+    "id": "watania1",
+    "name": "Watania 1",
+    "arabic": "الوطنية الأولى",
+    "country": "TN",
+    "category": "General",
+    "official": "https://www.wataniatv.tn/",
+    "stream": ""
+  },
+  {
+    "id": "watania2",
+    "name": "Watania 2",
+    "arabic": "الوطنية الثانية",
+    "country": "TN",
+    "category": "General",
+    "official": "https://www.wataniatv.tn/",
+    "stream": ""
+  },
+  {
+    "id": "libyaahrar",
+    "name": "Libya Al Ahrar",
+    "arabic": "ليبيا الأحرار",
+    "country": "LY",
+    "category": "News",
+    "official": "https://libyaalahrar.tv/",
+    "stream": ""
+  },
+  {
+    "id": "mauritania",
+    "name": "Al Mouritaniya",
+    "arabic": "الموريتانية",
+    "country": "MR",
+    "category": "General",
+    "official": "https://www.tvm.mr/",
+    "stream": ""
+  },
+  {
+    "id": "masriya",
+    "name": "Al Masriya",
+    "arabic": "المصرية",
+    "country": "EG",
+    "category": "General",
+    "official": "https://www.maspero.eg/",
+    "stream": ""
+  },
+  {
+    "id": "nilenews",
+    "name": "Nile News",
+    "arabic": "النيل للأخبار",
+    "country": "EG",
+    "category": "News",
+    "official": "https://www.maspero.eg/",
+    "stream": ""
+  },
+  {
+    "id": "nilesport",
+    "name": "Nile Sport",
+    "arabic": "نايل سبورت",
+    "country": "EG",
+    "category": "Sports",
+    "official": "https://www.maspero.eg/",
+    "stream": ""
+  },
+  {
+    "id": "sudantv",
+    "name": "Sudan TV",
+    "arabic": "تلفزيون السودان",
+    "country": "SD",
+    "category": "General",
+    "official": "https://www.sudantv.sd/",
+    "stream": ""
+  },
+  {
+    "id": "saudia",
+    "name": "Al Saudia",
+    "arabic": "السعودية",
+    "country": "SA",
+    "category": "General",
+    "official": "https://www.aloula.sa/live",
+    "stream": ""
+  },
+  {
+    "id": "sbc",
+    "name": "SBC",
+    "arabic": "إس بي سي",
+    "country": "SA",
+    "category": "General",
+    "official": "https://www.aloula.sa/live",
+    "stream": ""
+  },
+  {
+    "id": "quran",
+    "name": "Quran TV",
+    "arabic": "القرآن الكريم",
+    "country": "SA",
+    "category": "Religion",
+    "official": "https://www.aloula.sa/live",
+    "stream": ""
+  },
+  {
+    "id": "sunnah",
+    "name": "Sunnah TV",
+    "arabic": "السنة النبوية",
+    "country": "SA",
+    "category": "Religion",
+    "official": "https://www.aloula.sa/live",
+    "stream": ""
+  },
+  {
+    "id": "ekhbariya",
+    "name": "Al Ekhbariya",
+    "arabic": "الإخبارية",
+    "country": "SA",
+    "category": "News",
+    "official": "https://www.aloula.sa/live",
+    "stream": ""
+  },
+  {
+    "id": "mbc1",
+    "name": "MBC 1",
+    "arabic": "إم بي سي 1",
+    "country": "SA",
+    "category": "General",
+    "official": "https://shahid.mbc.net/ar/livestream",
+    "stream": ""
+  },
+  {
+    "id": "mbc2",
+    "name": "MBC 2",
+    "arabic": "إم بي سي 2",
+    "country": "SA",
+    "category": "General",
+    "official": "https://shahid.mbc.net/ar/livestream",
+    "stream": ""
+  },
+  {
+    "id": "mbc3",
+    "name": "MBC 3",
+    "arabic": "إم بي سي 3",
+    "country": "SA",
+    "category": "Kids",
+    "official": "https://shahid.mbc.net/ar/livestream",
+    "stream": ""
+  },
+  {
+    "id": "mbcaction",
+    "name": "MBC Action",
+    "arabic": "إم بي سي أكشن",
+    "country": "SA",
+    "category": "General",
+    "official": "https://shahid.mbc.net/ar/livestream",
+    "stream": ""
+  },
+  {
+    "id": "mbcdrama",
+    "name": "MBC Drama",
+    "arabic": "إم بي سي دراما",
+    "country": "SA",
+    "category": "General",
+    "official": "https://shahid.mbc.net/ar/livestream",
+    "stream": ""
+  },
+  {
+    "id": "mbcmasr",
+    "name": "MBC Masr",
+    "arabic": "إم بي سي مصر",
+    "country": "EG",
+    "category": "General",
+    "official": "https://shahid.mbc.net/ar/livestream",
+    "stream": ""
+  },
+  {
+    "id": "mbc5",
+    "name": "MBC 5",
+    "arabic": "إم بي سي 5",
+    "country": "MA",
+    "category": "General",
+    "official": "https://shahid.mbc.net/ar/livestream",
+    "stream": ""
+  },
+  {
+    "id": "mbciraq",
+    "name": "MBC Iraq",
+    "arabic": "إم بي سي العراق",
+    "country": "IQ",
+    "category": "General",
+    "official": "https://shahid.mbc.net/ar/livestream",
+    "stream": ""
+  },
+  {
+    "id": "arabiya",
+    "name": "Al Arabiya",
+    "arabic": "العربية",
+    "country": "AE",
+    "category": "News",
+    "official": "https://live.alarabiya.net/",
+    "stream": "https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8"
+  },
+  {
+    "id": "hadath",
+    "name": "Al Hadath",
+    "arabic": "الحدث",
+    "country": "AE",
+    "category": "News",
+    "official": "https://www.alhadath.net/",
+    "stream": "https://live.alarabiya.net/alarabiapublish/alhadath.smil/playlist.m3u8"
+  },
+  {
+    "id": "sky",
+    "name": "Sky News Arabia",
+    "arabic": "سكاي نيوز عربية",
+    "country": "AE",
+    "category": "News",
+    "official": "https://www.skynewsarabia.com/livestream-%D8%A7%D9%84%D8%A8%D8%AB-%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B4%D8%B1",
+    "stream": "https://stream.skynewsarabia.com/hls/sna.m3u8"
+  },
+  {
+    "id": "dubai",
+    "name": "Dubai TV",
+    "arabic": "تلفزيون دبي",
+    "country": "AE",
+    "category": "General",
+    "official": "https://www.dubaitv.ae/",
+    "stream": ""
+  },
+  {
+    "id": "abudhabi",
+    "name": "Abu Dhabi TV",
+    "arabic": "تلفزيون أبوظبي",
+    "country": "AE",
+    "category": "General",
+    "official": "https://www.abudhabitv.ae/",
+    "stream": ""
+  },
+  {
+    "id": "jazeera",
+    "name": "Al Jazeera",
+    "arabic": "الجزيرة",
+    "country": "QA",
+    "category": "News",
+    "official": "https://www.aljazeera.net/video/live",
+    "stream": "https://live-hls-web-aja.getaj.net/AJA/index.m3u8"
+  },
+  {
+    "id": "mubasher",
+    "name": "Al Jazeera Mubasher",
+    "arabic": "الجزيرة مباشر",
+    "country": "QA",
+    "category": "News",
+    "official": "https://www.aljazeera.net/video/live/%D8%A7%D9%84%D8%AC%D8%B2%D9%8A%D8%B1%D8%A9-%D9%85%D8%A8%D8%A7%D8%B4%D8%B1",
+    "stream": "https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"
+  },
+  {
+    "id": "documentary",
+    "name": "Al Jazeera Documentary",
+    "arabic": "الجزيرة الوثائقية",
+    "country": "QA",
+    "category": "Documentary",
+    "official": "https://www.aljazeera.net/video/live",
+    "stream": "https://live-hls-web-ajd.getaj.net/AJD/index.m3u8"
+  },
+  {
+    "id": "qatartv",
+    "name": "Qatar TV",
+    "arabic": "تلفزيون قطر",
+    "country": "QA",
+    "category": "General",
+    "official": "https://www.qtv.qa/",
+    "stream": ""
+  },
+  {
+    "id": "kuwait1",
+    "name": "Kuwait TV 1",
+    "arabic": "تلفزيون الكويت 1",
+    "country": "KW",
+    "category": "General",
+    "official": "https://media.gov.kw/",
+    "stream": ""
+  },
+  {
+    "id": "kuwaitsport",
+    "name": "Kuwait Sports",
+    "arabic": "الكويت الرياضية",
+    "country": "KW",
+    "category": "Sports",
+    "official": "https://media.gov.kw/",
+    "stream": ""
+  },
+  {
+    "id": "bahrain",
+    "name": "Bahrain TV",
+    "arabic": "تلفزيون البحرين",
+    "country": "BH",
+    "category": "General",
+    "official": "https://www.mia.gov.bh/",
+    "stream": ""
+  },
+  {
+    "id": "omantv",
+    "name": "Oman TV",
+    "arabic": "تلفزيون سلطنة عُمان",
+    "country": "OM",
+    "category": "General",
+    "official": "https://www.omaninfo.om/",
+    "stream": ""
+  },
+  {
+    "id": "iraqia",
+    "name": "Al Iraqiya",
+    "arabic": "العراقية",
+    "country": "IQ",
+    "category": "General",
+    "official": "https://imn.iq/",
+    "stream": ""
+  },
+  {
+    "id": "sharqiya",
+    "name": "Al Sharqiya",
+    "arabic": "الشرقية",
+    "country": "IQ",
+    "category": "News",
+    "official": "https://www.alsharqiya.com/",
+    "stream": ""
+  },
+  {
+    "id": "jordan",
+    "name": "Jordan TV",
+    "arabic": "التلفزيون الأردني",
+    "country": "JO",
+    "category": "General",
+    "official": "https://www.jrtv.gov.jo/",
+    "stream": ""
+  },
+  {
+    "id": "mamlaka",
+    "name": "Al Mamlaka",
+    "arabic": "المملكة",
+    "country": "JO",
+    "category": "News",
+    "official": "https://www.almamlakatv.com/live",
+    "stream": ""
+  },
+  {
+    "id": "lbc",
+    "name": "LBCI",
+    "arabic": "إل بي سي",
+    "country": "LB",
+    "category": "General",
+    "official": "https://www.lbcgroup.tv/",
+    "stream": ""
+  },
+  {
+    "id": "jadeed",
+    "name": "Al Jadeed",
+    "arabic": "الجديد",
+    "country": "LB",
+    "category": "General",
+    "official": "https://www.aljadeed.tv/",
+    "stream": ""
+  },
+  {
+    "id": "mtv",
+    "name": "MTV Lebanon",
+    "arabic": "إم تي في لبنان",
+    "country": "LB",
+    "category": "General",
+    "official": "https://www.mtv.com.lb/",
+    "stream": ""
+  },
+  {
+    "id": "palestine",
+    "name": "Palestine TV",
+    "arabic": "تلفزيون فلسطين",
+    "country": "PS",
+    "category": "General",
+    "official": "https://www.pbc.ps/",
+    "stream": ""
+  },
+  {
+    "id": "syriatv",
+    "name": "Syria TV",
+    "arabic": "تلفزيون سوريا",
+    "country": "SY",
+    "category": "General",
+    "official": "https://www.syria.tv/",
+    "stream": ""
+  },
+  {
+    "id": "yemenshabab",
+    "name": "Yemen Shabab",
+    "arabic": "يمن شباب",
+    "country": "YE",
+    "category": "General",
+    "official": "https://yemenshabab.net/",
+    "stream": ""
+  },
+  {
+    "id": "sntv",
+    "name": "SNTV Somalia",
+    "arabic": "التلفزيون الصومالي",
+    "country": "SO",
+    "category": "General",
+    "official": "https://sntv.so/",
+    "stream": ""
+  },
+  {
+    "id": "rtd",
+    "name": "RTD Djibouti",
+    "arabic": "تلفزيون جيبوتي",
+    "country": "DJ",
+    "category": "General",
+    "official": "https://www.rtd.dj/",
+    "stream": ""
+  },
+  {
+    "id": "ortc",
+    "name": "ORTC Comores",
+    "arabic": "تلفزيون جزر القمر",
+    "country": "KM",
+    "category": "General",
+    "official": "https://ortc.km/",
+    "stream": ""
+  },
+  {
+    "id": "france24",
+    "name": "France 24 Arabic",
+    "arabic": "فرانس 24 عربي",
+    "country": "WORLD",
+    "category": "News",
+    "official": "https://www.france24.com/ar/live",
+    "stream": "https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8"
+  },
+  {
+    "id": "dw",
+    "name": "DW Arabic",
+    "arabic": "دي دبليو عربية",
+    "country": "WORLD",
+    "category": "News",
+    "official": "https://www.dw.com/ar/",
+    "stream": "https://dwamdstream107.akamaized.net/hls/live/2017969/dwstream107/index.m3u8"
+  },
+  {
+    "id": "trt",
+    "name": "TRT Arabi",
+    "arabic": "تي آر تي عربي",
+    "country": "WORLD",
+    "category": "News",
+    "official": "https://www.trtarabi.com/",
+    "stream": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8"
+  },
+  {
+    "id": "euronews",
+    "name": "Euronews Arabic",
+    "arabic": "يورونيوز عربي",
+    "country": "WORLD",
+    "category": "News",
+    "official": "https://arabic.euronews.com/live",
+    "stream": ""
+  }
+]
