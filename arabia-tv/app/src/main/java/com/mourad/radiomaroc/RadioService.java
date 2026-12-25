@@ -36,6 +36,7 @@ public class RadioService extends MediaLibraryService {
     public static final String ACTION_PREV = "com.mourad.radiomaroc.PREV";
     public static final String ACTION_SLEEP_TIMER = "com.mourad.radiomaroc.SLEEP_TIMER";
     public static final String ACTION_RELOAD = "com.mourad.radiomaroc.RELOAD";
+    public static final String ACTION_ALARM = "com.mourad.radiomaroc.ALARM";
     public static final String ACTION_STATE = "com.mourad.radiomaroc.STATE";
     public static final String EXTRA_STATION_ID = "station_id";
     public static final String EXTRA_MINUTES = "minutes";
@@ -51,6 +52,30 @@ public class RadioService extends MediaLibraryService {
     private static final String ALL_ID = "all";
     private static final String CAT_PREFIX = "cat:";
 
+    private static final String ALARM_FALLBACK_ID = "alarm_fallback";
+    private static final long ALARM_TIMEOUT_MS = 40_000L;
+    /** Roughly six minutes in total: shorter than the time Media3 keeps a failed player in foreground. */
+    private static final long[] RECONNECT_DELAYS_MS = {
+            2_000, 4_000, 8_000, 16_000, 30_000, 30_000, 30_000, 30_000,
+            30_000, 30_000, 30_000, 30_000, 30_000, 30_000};
+
+    /** Last state sent to the UI, so a screen opened later does not start from stale data. */
+    public static final class Snapshot {
+        public final String stationId, state, metadata;
+        public final long sleepDeadline;
+        Snapshot(String stationId, String state, String metadata, long sleepDeadline) {
+            this.stationId = stationId;
+            this.state = state;
+            this.metadata = metadata;
+            this.sleepDeadline = sleepDeadline;
+        }
+    }
+
+    private static volatile Snapshot snapshot;
+
+    /** Null when the service is not running. */
+    public static Snapshot snapshot() { return snapshot; }
+
     private ExoPlayer player;
     private MediaLibrarySession session;
     private Prefs prefs;
@@ -60,6 +85,9 @@ public class RadioService extends MediaLibraryService {
     private int candidateIndex;
     private long sleepDeadline;
     private Runnable sleepRunnable;
+    private Runnable reconnectRunnable;
+    private Runnable alarmRunnable;
+    private int reconnectAttempts;
     private String dynamicMetadata = "";
 
     @Override
@@ -74,23 +102,45 @@ public class RadioService extends MediaLibraryService {
                         .build(), true);
         player.setHandleAudioBecomingNoisy(true);
         player.setRepeatMode(Player.REPEAT_MODE_ALL);
+        applyDataSaver();
 
         player.addListener(new Player.Listener() {
             @Override
             public void onPlayerError(PlaybackException error) {
-                if (!tryNextCandidate()) broadcastState("Errore stream");
+                if (!isAlarmFallback()) {
+                    if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                        player.seekToDefaultPosition();
+                        player.prepare();
+                        return;
+                    }
+                    if (tryNextCandidate()) return;
+                    scheduleReconnect();
+                }
+                broadcastState();
             }
 
             @Override
             public void onIsPlayingChanged(boolean playing) {
-                broadcastState(playing ? "LIVE" : "In pausa");
+                if (playing) {
+                    reconnectAttempts = 0;
+                    cancelReconnect();
+                    cancelAlarmTimeout();
+                }
+                broadcastState();
+            }
+
+            @Override
+            public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
+                if (!playWhenReady) {
+                    cancelReconnect();
+                    cancelAlarmTimeout();
+                }
+                broadcastState();
             }
 
             @Override
             public void onPlaybackStateChanged(int state) {
-                if (state == Player.STATE_BUFFERING) broadcastState("Connessione…");
-                else if (state == Player.STATE_READY) broadcastState(player.isPlaying() ? "LIVE" : "Pronta");
-                else if (state == Player.STATE_ENDED) broadcastState("Stream terminato");
+                broadcastState();
             }
 
             @Override
@@ -111,7 +161,7 @@ public class RadioService extends MediaLibraryService {
                     if (index >= 0) candidateIndex = index;
                 }
 
-                broadcastState(player.isPlaying() ? "LIVE" : "Connessione…");
+                broadcastState();
                 if (session != null) {
                     session.notifyChildrenChanged(RECENT_ID, prefs.historyIds().size(), null);
                 }
@@ -124,7 +174,7 @@ public class RadioService extends MediaLibraryService {
                     Station station = StationRepository.find(currentStationId);
                     if (station == null || !station.name.equalsIgnoreCase(title)) dynamicMetadata = title;
                 }
-                broadcastState(player.isPlaying() ? "LIVE" : "Pronta");
+                broadcastState();
             }
         });
 
@@ -150,17 +200,18 @@ public class RadioService extends MediaLibraryService {
             if (ACTION_PLAY_STATION.equals(action)) {
                 Station station = StationRepository.find(intent.getStringExtra(EXTRA_STATION_ID));
                 if (station != null) playStation(station);
+            } else if (ACTION_ALARM.equals(action)) {
+                Station station = StationRepository.find(intent.getStringExtra(EXTRA_STATION_ID));
+                playStation(station != null ? station : StationRepository.all().get(0));
+                startAlarmTimeout();
             } else if (ACTION_TOGGLE.equals(action)) {
-                if (player.isPlaying()) player.pause();
-                else if (player.getCurrentMediaItem() != null) player.play();
-                else {
-                    Station station = StationRepository.find(prefs.lastStationId());
-                    if (station != null) playStation(station);
-                }
+                boolean active = player.getPlayWhenReady() && player.getPlaybackState() != Player.STATE_IDLE;
+                if (active || reconnectRunnable != null) player.pause();
+                else resume();
             } else if (ACTION_STOP.equals(action)) {
                 player.stop();
                 player.clearMediaItems();
-                broadcastState("Fermata");
+                broadcastState();
             } else if (ACTION_NEXT.equals(action)) {
                 skipBy(1);
             } else if (ACTION_PREV.equals(action)) {
@@ -168,8 +219,7 @@ public class RadioService extends MediaLibraryService {
             } else if (ACTION_SLEEP_TIMER.equals(action)) {
                 setSleepTimer(intent.getIntExtra(EXTRA_MINUTES, 0));
             } else if (ACTION_RELOAD.equals(action)) {
-                Station station = StationRepository.find(currentStationId);
-                if (station != null) playStation(station);
+                applyDataSaver();
             }
         }
         return super.onStartCommand(intent, flags, startId);
@@ -179,10 +229,90 @@ public class RadioService extends MediaLibraryService {
         List<MediaItem> queue = rotatedQueue(station.id);
         if (queue.isEmpty()) return;
         dynamicMetadata = "";
-        player.setMediaItems(queue, 0, 0L);
+        cancelReconnect();
+        cancelAlarmTimeout();
+        reconnectAttempts = 0;
+        player.setMediaItems(queue, 0, C.TIME_UNSET);
         player.prepare();
         player.play();
-        broadcastState("Connessione…");
+        broadcastState();
+    }
+
+    /** play() alone does nothing after an error or stop(): the player has to be prepared again. */
+    private void resume() {
+        if (player.getMediaItemCount() == 0 || player.getPlaybackState() == Player.STATE_IDLE || isAlarmFallback()) {
+            Station station = StationRepository.find(currentStationId);
+            if (station == null) station = StationRepository.find(prefs.lastStationId());
+            if (station != null) playStation(station);
+        } else {
+            player.play();
+        }
+    }
+
+    /** Radio never needs video; the bitrate cap matters only for streams offering several qualities. */
+    private void applyDataSaver() {
+        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
+                .setMaxAudioBitrate(prefs.isDataSaver() ? 64_000 : Integer.MAX_VALUE)
+                .build());
+    }
+
+    private void scheduleReconnect() {
+        cancelReconnect();
+        if (!player.getPlayWhenReady() || reconnectAttempts >= RECONNECT_DELAYS_MS.length) return;
+        reconnectRunnable = () -> {
+            reconnectRunnable = null;
+            Station station = StationRepository.find(currentStationId);
+            int index = player.getCurrentMediaItemIndex();
+            if (station == null || index >= player.getMediaItemCount()) return;
+            candidates = buildCandidates(station);
+            candidateIndex = 0;
+            if (candidates.size() > 1) player.replaceMediaItem(index, playable(station, candidates.get(0)));
+            player.seekToDefaultPosition(index);
+            player.prepare();
+        };
+        handler.postDelayed(reconnectRunnable, RECONNECT_DELAYS_MS[reconnectAttempts++]);
+    }
+
+    private void cancelReconnect() {
+        if (reconnectRunnable != null) handler.removeCallbacks(reconnectRunnable);
+        reconnectRunnable = null;
+    }
+
+    private void startAlarmTimeout() {
+        cancelAlarmTimeout();
+        alarmRunnable = () -> {
+            alarmRunnable = null;
+            if (!player.isPlaying() && player.getPlayWhenReady()) playAlarmFallback();
+        };
+        handler.postDelayed(alarmRunnable, ALARM_TIMEOUT_MS);
+    }
+
+    private void cancelAlarmTimeout() {
+        if (alarmRunnable != null) handler.removeCallbacks(alarmRunnable);
+        alarmRunnable = null;
+    }
+
+    /** The station did not start in time: ring with the phone's own alarm sound instead of staying silent. */
+    private void playAlarmFallback() {
+        cancelReconnect();
+        player.setMediaItem(new MediaItem.Builder()
+                .setMediaId(ALARM_FALLBACK_ID)
+                .setUri(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI)
+                .setMediaMetadata(new MediaMetadata.Builder()
+                        .setTitle("Sveglia")
+                        .setArtist("Radio non raggiungibile")
+                        .setIsBrowsable(false)
+                        .setIsPlayable(true)
+                        .build())
+                .build());
+        player.prepare();
+        player.play();
+    }
+
+    private boolean isAlarmFallback() {
+        MediaItem item = player.getCurrentMediaItem();
+        return item != null && ALARM_FALLBACK_ID.equals(item.mediaId);
     }
 
     private List<MediaItem> rotatedQueue(String selectedId) {
@@ -208,7 +338,10 @@ public class RadioService extends MediaLibraryService {
         }
         int current = Math.max(0, player.getCurrentMediaItemIndex());
         int target = (current + direction + count) % count;
-        player.seekTo(target, 0L);
+        reconnectAttempts = 0;
+        cancelReconnect();
+        player.seekToDefaultPosition(target);
+        if (player.getPlaybackState() == Player.STATE_IDLE) player.prepare();
         player.play();
     }
 
@@ -224,9 +357,8 @@ public class RadioService extends MediaLibraryService {
 
         MediaItem fallback = playable(station, candidates.get(candidateIndex));
         player.replaceMediaItem(currentIndex, fallback);
-        player.seekTo(currentIndex, 0L);
+        player.seekToDefaultPosition(currentIndex);
         player.prepare();
-        player.play();
         return true;
     }
 
@@ -255,15 +387,33 @@ public class RadioService extends MediaLibraryService {
             };
             handler.postDelayed(sleepRunnable, minutes * 60000L);
         }
-        broadcastState(player.isPlaying() ? "LIVE" : "In pausa");
+        broadcastState();
+    }
+
+    private String describeState() {
+        if (reconnectRunnable != null) return "Riconnessione…";
+        if (player.getPlayerError() != null) return "Errore stream";
+        if (isAlarmFallback()) return "Sveglia: radio non raggiungibile";
+        if (player.isPlaying()) return "LIVE";
+        if (player.getMediaItemCount() == 0 || player.getPlaybackState() == Player.STATE_IDLE) return "Pronta";
+        if (player.getPlaybackState() == Player.STATE_ENDED) return "Stream terminato";
+        if (!player.getPlayWhenReady()) return "In pausa";
+        return player.getPlaybackState() == Player.STATE_BUFFERING ? "Connessione…" : "In pausa";
+    }
+
+    private void broadcastState() {
+        broadcastState(describeState());
     }
 
     private void broadcastState(String state) {
+        String stationId = currentStationId == null ? prefs.lastStationId() : currentStationId;
+        String metadata = dynamicMetadata == null ? "" : dynamicMetadata;
+        snapshot = new Snapshot(stationId, state, metadata, sleepDeadline);
         Intent intent = new Intent(ACTION_STATE);
         intent.setPackage(getPackageName());
-        intent.putExtra(EXTRA_STATION_ID, currentStationId == null ? prefs.lastStationId() : currentStationId);
+        intent.putExtra(EXTRA_STATION_ID, stationId);
         intent.putExtra(EXTRA_STATE, state);
-        intent.putExtra(EXTRA_METADATA, dynamicMetadata == null ? "" : dynamicMetadata);
+        intent.putExtra(EXTRA_METADATA, metadata);
         intent.putExtra(EXTRA_SLEEP_DEADLINE, sleepDeadline);
         sendBroadcast(intent);
     }
@@ -446,14 +596,19 @@ public class RadioService extends MediaLibraryService {
                     return Futures.immediateFuture(rotatedQueue(first.id));
                 }
             }
-            List<MediaItem> result = new ArrayList<>();
+            // Voice requests ("metti Hit Radio" on Android Auto) carry only a search query.
             if (requested != null) {
                 for (MediaItem item : requested) {
-                    Station station = StationRepository.find(item.mediaId);
-                    result.add(station != null ? catalog(station) : item);
+                    String query = item.requestMetadata.searchQuery;
+                    if (query == null) continue;
+                    Station station = query.trim().isEmpty()
+                            ? StationRepository.find(prefs.lastStationId())
+                            : StationRepository.voiceMatch(query);
+                    if (station != null) return Futures.immediateFuture(rotatedQueue(station.id));
                 }
             }
-            return Futures.immediateFuture(result);
+            // An item without a known station has no URI and would crash the player.
+            return Futures.immediateFailedFuture(new UnsupportedOperationException("Stazione sconosciuta"));
         }
 
         @Override
@@ -484,7 +639,10 @@ public class RadioService extends MediaLibraryService {
 
     @Override
     public void onDestroy() {
-        if (sleepRunnable != null) handler.removeCallbacks(sleepRunnable);
+        handler.removeCallbacksAndMessages(null);
+        reconnectRunnable = null;
+        alarmRunnable = null;
+        sleepDeadline = 0;
         if (session != null) {
             session.release();
             session = null;
@@ -493,6 +651,8 @@ public class RadioService extends MediaLibraryService {
             player.release();
             player = null;
         }
+        broadcastState("Pronta");
+        snapshot = null;
         super.onDestroy();
     }
 }

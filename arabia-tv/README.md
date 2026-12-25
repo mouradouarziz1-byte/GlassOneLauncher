@@ -1,4 +1,4 @@
-# Arabia TV + Radio 1.1.0
+# Arabia TV + Radio 1.2.0
 
 Leggere **INTEGRAZIONE-RADIO-TV.md** per la nuova sezione Radio Maroc v2.2, la trasmissione Samsung/DLNA, Smart View, i limiti e il nuovo identificativo di installazione.
 
@@ -18,7 +18,7 @@ App Android nativa, in italiano e arabo, per esplorare 64 canali di emittenti ar
 - Importazione locale di playlist M3U HTTPS personali, fino a 2 MB / 5.000 voci. Il nuovo import sostituisce il precedente.
 - Nessun login dell’app, nessun sistema pubblicitario, nessun analytics e nessun abbonamento venduto dall’app.
 
-I flussi candidati vengono controllati durante la build: deve essere raggiungibile un manifest HLS e almeno un segmento multimediale. I flussi non disponibili o cifrati diventano voci con collegamento al sito ufficiale. Questa verifica è svolta dalla regione del runner GitHub; non prova la disponibilità dal Paese dell’utente e non costituisce una licenza di distribuzione. Le emittenti possono cambiare indirizzi o applicare restrizioni territoriali e di abbonamento. L’app non aggira queste restrizioni.
+I flussi candidati vengono controllati durante la build: deve essere raggiungibile un manifest HLS e almeno un segmento multimediale. I flussi non raggiungibili vengono ritentati e segnalati come avvisi, ma il catalogo non viene modificato: un guasto temporaneo non toglie il canale dall’APK. Un flusso chiuso definitivamente va rimosso a mano da `channels.json`. Questa verifica è svolta dalla regione del runner GitHub; non prova la disponibilità dal Paese dell’utente e non costituisce una licenza di distribuzione. Le emittenti possono cambiare indirizzi o applicare restrizioni territoriali e di abbonamento. L’app non aggira queste restrizioni.
 
 Le voci «Sito ufficiale» possono portare al portale dell’emittente, da cui selezionare il relativo canale. Alcune emittenti presenti nel catalogo trasmettono anche in lingue locali, ad esempio amazigh o somalo. I marchi e i programmi restano dei rispettivi titolari. Il progetto è indipendente dalle emittenti.
 
@@ -31,9 +31,24 @@ python3 tools/validate_catalog.py
 gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`. Il pacchetto è `it.mourad.arabiatvradio`, versione 1.1.0; Android minimo 8.0 / API 26. La build debug è adatta a installazione personale e prove; la pubblicazione su Google Play richiede una release firmata e verifica dei requisiti correnti.
+APK di prova: `app/build/outputs/apk/debug/app-debug.apk`. Il pacchetto è `it.mourad.arabiatvradio`, versione 1.2.0; Android minimo 8.0 / API 26. La build debug è adatta a installazione personale e prove; la pubblicazione su Google Play richiede una release firmata e verifica dei requisiti correnti.
 
 La procedura GitHub esegue anche `tools/verify_streams.py`, conserva `stream-report.json`, verifica la firma dell’APK e avvia le prove dell’interfaccia su emulatore Android. Consultare l’esito effettivo della run prima di considerare questi controlli superati.
+
+## Firma e pubblicazione
+
+Android installa un aggiornamento solo se è firmato con la stessa chiave della versione presente. La chiave permanente va salvata in GitHub → Settings → Secrets and variables → Actions:
+
+- `ARABIA_KEYSTORE_BASE64`: il file della chiave (PKCS12, alias `arabiatv`) in Base64;
+- `ARABIA_KEYSTORE_PASSWORD`: la sua password.
+
+Conservarne una copia fuori da GitHub: se si perde, gli aggiornamenti richiederanno di nuovo la disinstallazione. Non inserirla mai nel repository. Senza questi Secrets la build usa una chiave provvisoria e lo indica nel nome del file.
+
+Per pubblicare: aumentare `versionCode` e `versionName` in `app/build.gradle.kts`, poi creare una Release con tag `arabia-tv-v<versione>`. Il workflow esegue i test e allega l’APK, che resta scaricabile senza scadenza.
+
+## Aggiornare i canali senza un nuovo APK
+
+Una volta al giorno l’app scarica `app/src/main/assets/channels.json` dal ramo `codex/arabia-tv-android`. Una modifica in quel ramo arriva quindi alle app installate. Un file non valido o incompleto viene ignorato e resta in uso il catalogo precedente.
 
 ## Test
 
@@ -61,7 +76,7 @@ Il file `app/src/main/assets/channels.json` conserva per ogni voce la pagina uff
 
 ## Dati e permessi
 
-L’app richiede solo Internet. Le playlist vengono lette attraverso il selettore file di Android; non viene chiesto accesso generale alla memoria. Preferiti, cronologia e playlist importate restano nella memoria privata dell’app e il backup Android è disabilitato. Aprire un sito o riprodurre una diretta contatta l’emittente e i suoi fornitori; valgono le relative condizioni e politiche privacy. Le playlist personali non vengono caricate su GitHub o altri servizi dall’app.
+L’app usa Internet, lo stato Wi-Fi e il multicast (ricerca del TV), le notifiche, il servizio in primo piano e il wake lock (radio in background), le sveglie esatte e l’avvio del telefono (sveglia radio). Notifiche e sveglie sono facoltative e concesse dall’utente. L’elenco dei canali aggiornato e i loghi delle radio vengono scaricati da GitHub. Le playlist vengono lette attraverso il selettore file di Android; non viene chiesto accesso generale alla memoria. Preferiti, cronologia e playlist importate restano nella memoria privata dell’app e il backup Android è disabilitato. Aprire un sito o riprodurre una diretta contatta l’emittente e i suoi fornitori; valgono le relative condizioni e politiche privacy. Le playlist personali non vengono caricate su GitHub o altri servizi dall’app.
 
 ## Licenza
 

@@ -11,8 +11,12 @@ public final class Channel {
         this.id=id; this.name=name; this.arabic=arabic; this.country=country;
         this.category=category; this.official=official; this.stream=stream;
     }
-    public boolean matches(String query) {
-        return normalize(name+" "+arabic+" "+country+" "+category).contains(normalize(query));
+    private String searchText;
+    public boolean matches(String query) { return matchesNormalized(normalize(query)); }
+    /** For filtering long lists: the caller normalizes the query once, the channel caches its own text. */
+    public boolean matchesNormalized(String query) {
+        if(searchText==null)searchText=normalize(name+" "+arabic+" "+country+" "+category);
+        return searchText.contains(query);
     }
     public static String normalize(String text) {
         return Normalizer.normalize(text, Normalizer.Form.NFD)

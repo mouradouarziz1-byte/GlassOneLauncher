@@ -60,7 +60,7 @@ add("sntv","SNTV Somalia","التلفزيون الصومالي","SO","General","
 add("rtd","RTD Djibouti","تلفزيون جيبوتي","DJ","General","https://www.rtd.dj/")
 add("ortc","ORTC Comores","تلفزيون جزر القمر","KM","General","https://ortc.km/")
 add("france24","France 24 Arabic","فرانس 24 عربي","WORLD","News","https://www.france24.com/ar/live","https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8")
-add("dw","DW Arabic","دي دبليو عربية","WORLD","News","https://www.dw.com/ar/","https://dwamdstream107.akamaized.net/hls/live/2017969/dwstream107/index.m3u8")
+add("dw","DW Arabic","دي دبليو عربية","WORLD","News","https://www.dw.com/ar/")
 add("trt","TRT Arabi","تي آر تي عربي","WORLD","News","https://www.trtarabi.com/","https://tv-trtarabi.medya.trt.com.tr/master.m3u8")
 add("euronews","Euronews Arabic","يورونيوز عربي","WORLD","News","https://arabic.euronews.com/live")
 

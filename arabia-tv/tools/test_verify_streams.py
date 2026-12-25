@@ -14,6 +14,10 @@ class StreamProbeTest(unittest.TestCase):
         with patch.object(verify_streams,"load",return_value=(b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key"\nsegment.ts',self.channel["stream"])) as fetch:
             self.assertFalse(verify_streams.probe(self.channel)["ok"])
             self.assertEqual(fetch.call_count,1)
+    def test_temporary_failure_is_retried(self):
+        with patch.object(verify_streams,"probe",side_effect=[{"ok":False,"reason":"timeout"},{"ok":True,"reason":""}]) as probe:
+            self.assertTrue(verify_streams.check(self.channel,delay=0)["ok"])
+            self.assertEqual(probe.call_count,2)
     def test_html_is_not_a_live_manifest(self):
         with patch.object(verify_streams,"load",return_value=(b"<html>Unavailable</html>",self.channel["stream"])):
             self.assertFalse(verify_streams.probe(self.channel)["ok"])

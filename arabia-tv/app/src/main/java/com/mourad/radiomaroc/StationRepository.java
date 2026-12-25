@@ -37,7 +37,7 @@ public final class StationRepository {
         new Station("uradio", "U Radio", "Marocco", CAT_MUSIC, "Hits anni 80, 90 e 2000",
             "https://uradio-aac.ice.infomaniak.ch/uradio.aac", null, null, "U", ART + "logos/u-radio.png"),
         new Station("atlantic", "Atlantic Radio", "Casablanca", CAT_GENERAL, "Informazione, economia e musica",
-            "https://atlantic-sonic.nindohost.net:9300/stream", null, "https://atlantic-sonic.nindohost.net:9300/stream", "AT", ART + "logos/atlantic-radio.webp"),
+            "https://atlantic-sonic.nindohost.net:9300/stream", null, null, "AT", ART + "logos/atlantic-radio.webp"),
         new Station("radio2m", "Radio 2M", "Casablanca", CAT_GENERAL, "La radio della rete 2M",
             "https://cdnamd-hls-globecast.akamaized.net/live/ramdisk/radio_2m/radio_hls_ts/index.m3u8", null, null, "2M", ART + "icons/Radio%202M.png"),
         new Station("capradio", "Cap Radio", "Tanger", CAT_GENERAL, "Radio di prossimità del nord del Marocco",
@@ -47,7 +47,7 @@ public final class StationRepository {
         new Station("marrakech_plus", "Marrakech Plus", "Marrakech", CAT_REGIONAL, "Musica e vita di Marrakech",
             "https://cast5.my-control-panel.com/proxy/marrakec/stream", null, null, "M+", ART + "icons/Marrakech%20Plus.jpg"),
         new Station("medina", "Medina FM", "Meknès", CAT_GENERAL, "Musica, cultura e varietà",
-            "https://medinafm.ice.infomaniak.ch/medinafm-64.mp3", null, "https://medinafm.ice.infomaniak.ch/medinafm-64.mp3", "MF", ART + "icons/MEDINAFM.png"),
+            "https://medinafm.ice.infomaniak.ch/medinafm-64.mp3", null, null, "MF", ART + "icons/MEDINAFM.png"),
         new Station("yabiladi", "Radio Yabiladi", "Rabat", CAT_MUSIC, "Musica marocchina e diaspora",
             "https://radio.yabiladi.com:8002/;stream.mp3", null, null, "YB", ART + "icons/Radio%20Yabiladi.webp"),
         new Station("azawan", "Radio Azawan", "Marocco", CAT_AMAZIGH, "Musica e cultura amazigh",
@@ -84,6 +84,47 @@ public final class StationRepository {
         List<Station> result = new ArrayList<>();
         for (Station station : STATIONS) if (category.equals(station.category)) result.add(station);
         return result;
+    }
+
+    private static final List<String> VOICE_FILLERS = Arrays.asList(
+            "radio", "stazione", "canale", "metti", "ascolta", "ascoltare", "riproduci", "avvia", "apri",
+            "play", "listen", "the", "della", "del", "sulla", "con", "marocco", "maroc", "arabia");
+
+    /** Best station for a spoken request: exact name, then name contained in it, then shared words. */
+    public static Station voiceMatch(String query) {
+        String spoken = words(query);
+        if (spoken.isEmpty()) return null;
+        for (Station station : STATIONS) if (words(station.name).equals(spoken)) return station;
+        Station best = null;
+        int bestLength = 0;
+        for (Station station : STATIONS) {
+            String name = words(station.name);
+            if (name.length() > bestLength && (" " + spoken + " ").contains(" " + name + " ")) {
+                best = station;
+                bestLength = name.length();
+            }
+        }
+        if (best != null) return best;
+        int bestScore = 0;
+        for (Station station : STATIONS) {
+            List<String> name = Arrays.asList(words(station.name).split(" "));
+            List<String> other = Arrays.asList(words(station.city + " " + station.category + " " + station.description).split(" "));
+            int score = 0;
+            for (String word : spoken.split(" ")) {
+                if (VOICE_FILLERS.contains(word)) continue;
+                if (name.contains(word)) score += 3;
+                else if (word.length() > 2 && other.contains(word)) score += 1;
+            }
+            if (score > bestScore) {
+                best = station;
+                bestScore = score;
+            }
+        }
+        return best;
+    }
+
+    private static String words(String text) {
+        return it.mourad.arabiatv.Channel.normalize(text).replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
     }
 
     public static List<Station> search(String query) {

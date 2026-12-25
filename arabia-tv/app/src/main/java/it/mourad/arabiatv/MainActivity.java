@@ -73,12 +73,33 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
             mode=saved.getString("mode","all");country=saved.getString("country","ALL");
             category=saved.getString("category","ALL");query=saved.getString("query","");
         }
-        loadCatalog(); render();
+        loadCatalog(); render(); refreshCatalog();
         getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){@Override public void handleOnBackPressed(){handleBack();}});
     }
     private void loadCatalog() {
         try { catalog=CatalogStore.load(this); }
         catch(Exception error) { catalog=new ArrayList<>(); toast(t("Catalogo non disponibile","الكتالوج غير متاح")); }
+    }
+    private void refreshCatalog() {
+        long now=System.currentTimeMillis(),last=preferences.getLong("catalogChecked",0);
+        if(last<=now&&now-last<24*60*60*1000L)return;
+        new Thread(()->{
+            try {
+                CatalogStore.refreshRemote(getApplicationContext());
+                preferences.edit().putLong("catalogChecked",now).apply();
+                runOnUiThread(()->{if(isFinishing()||isDestroyed())return;loadCatalog();filter();});
+            } catch(Exception ignored) { /* Offline or not published: keep the catalog already in use. */ }
+        },"catalog-refresh").start();
+    }
+    /** Built-in genres plus the groups of an imported playlist, which use their own names. */
+    private List<String[]> categories() {
+        List<String[]> result=new ArrayList<>(java.util.Arrays.asList(CATEGORIES));Set<String> known=new HashSet<>();
+        for(String[] entry:CATEGORIES)known.add(entry[0]);
+        for(Channel channel:catalog) {
+            if(result.size()>=CATEGORIES.length+40)break;
+            if(channel.country.equals("USER")&&!channel.category.isEmpty()&&known.add(channel.category))result.add(new String[]{channel.category,channel.category,channel.category});
+        }
+        return result;
     }
     private String t(String italian,String ar){return arabic?ar:italian;}
     private int dp(float value){return Ui.dp(this,value);}
@@ -128,7 +149,7 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
 
         HorizontalScrollView horizontal=new HorizontalScrollView(this);horizontal.setHorizontalScrollBarEnabled(false);
         LinearLayout chips=new LinearLayout(this);chips.setPadding(dp(16),0,dp(16),0);horizontal.addView(chips);
-        for(String[] cat:CATEGORIES) {
+        for(String[] cat:categories()) {
             Button chip=button(cat[arabic?2:1],category.equals(cat[0])?Ui.BG:Ui.MUTED);chip.setTag("category-"+cat[0]);
             chip.setBackground(Ui.shape(this,category.equals(cat[0])?Ui.ACCENT:Ui.SURFACE,23));
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(44));lp.setMargins(dp(4),0,dp(4),0);chips.addView(chip,lp);
@@ -150,14 +171,14 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
     }
     private void filter() {
         if(adapter==null||counter==null||mode.equals("settings"))return;
-        List<Channel> filtered=new ArrayList<>();
+        List<Channel> filtered=new ArrayList<>();String normalized=Channel.normalize(query);
         for(Channel channel:catalog) {
             if(mode.equals("saved")&&!favorites.contains(channel.id))continue;
             if(mode.equals("recent")&&!recent.contains(channel.id))continue;
             if(!country.equals("ALL")&&!channel.country.equals(country))continue;
             if(category.equals("DIRECT")&&channel.stream.isEmpty())continue;
             if(!category.equals("ALL")&&!category.equals("DIRECT")&&!channel.category.equals(category))continue;
-            if(channel.matches(query))filtered.add(channel);
+            if(channel.matchesNormalized(normalized))filtered.add(channel);
         }
         if(mode.equals("recent"))filtered.sort((a,b)->Integer.compare(recent.indexOf(a.id),recent.indexOf(b.id)));
         visible=filtered;adapter.notifyDataSetChanged();
@@ -205,10 +226,10 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
         importButton.setOnClickListener(view->{Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");startActivityForResult(intent,501);});
         Button removeImports=button(t("Rimuovi playlist importata","إزالة القائمة المستوردة"),Ui.MUTED);LinearLayout.LayoutParams space=new LinearLayout.LayoutParams(-1,dp(50));space.topMargin=dp(10);content.addView(removeImports,space);
         removeImports.setOnClickListener(view->new AlertDialog.Builder(this).setMessage(t("Rimuovere la playlist importata da questo dispositivo?","هل تريد إزالة القائمة المستوردة من هذا الجهاز؟")).setNegativeButton(t("Annulla","إلغاء"),null).setPositiveButton(t("Rimuovi","إزالة"),(d,w)->{if(getFileStreamPath("imports.json").exists()&&!deleteFile("imports.json")){toast(t("Impossibile rimuovere il file","تعذرت إزالة الملف"));return;}loadCatalog();toast(t("Playlist rimossa","تمت إزالة القائمة"));}).show());
-        panel(content,t("Preferiti privati, nessun account","مفضلة خاصة، دون حساب"),t("Preferiti, cronologia e playlist rimangono sul dispositivo. La visione contatta l’emittente o il suo fornitore video. Nessun sistema pubblicitario o analytics è incluso nell’app.","تُحفظ المفضلة والسجل والقائمة على الجهاز. تتصل المشاهدة بالقناة أو بمزود الفيديو. لا يحتوي التطبيق على إعلانات أو أدوات تحليل."));
+        panel(content,t("Preferiti privati, nessun account","مفضلة خاصة، دون حساب"),t("Preferiti, cronologia e playlist rimangono sul dispositivo. La visione contatta l’emittente o il suo fornitore video. Una volta al giorno l’app scarica da GitHub l’elenco aggiornato dei canali. Nessun sistema pubblicitario o analytics è incluso nell’app.","تُحفظ المفضلة والسجل والقائمة على الجهاز. تتصل المشاهدة بالقناة أو بمزود الفيديو. ينزّل التطبيق مرة يومياً قائمة القنوات المحدّثة من GitHub. لا يحتوي التطبيق على إعلانات أو أدوات تحليل."));
         Button clear=button(t("Cancella preferiti e cronologia","مسح المفضلة والسجل"),Ui.MUTED);content.addView(clear,new LinearLayout.LayoutParams(-1,dp(50)));
         clear.setOnClickListener(view->new AlertDialog.Builder(this).setMessage(t("Cancellare preferiti e cronologia?","هل تريد مسح المفضلة والسجل؟")).setNegativeButton(t("Annulla","إلغاء"),null).setPositiveButton(t("Cancella","مسح"),(d,w)->{favorites.clear();recent.clear();preferences.edit().remove("favorites").remove("recent").apply();toast(t("Dati cancellati","تم مسح البيانات"));}).show());
-        TextView version=text("ARABIA TV + RADIO 1.1.0\n"+t("Progetto indipendente · Nessuna affiliazione con le emittenti.","مشروع مستقل · غير تابع للقنوات."),11,Ui.MUTED,false);version.setPadding(0,dp(26),0,0);content.addView(version);
+        TextView version=text("ARABIA TV + RADIO 1.2.0\n"+t("Progetto indipendente · Nessuna affiliazione con le emittenti.","مشروع مستقل · غير تابع للقنوات."),11,Ui.MUTED,false);version.setPadding(0,dp(26),0,0);content.addView(version);
     }
     private void panel(LinearLayout parent,String title,String description) {
         TextView heading=text(title,17,Ui.TEXT,true);heading.setPadding(0,0,0,dp(9));parent.addView(heading);

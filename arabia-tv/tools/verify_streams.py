@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Probe public HLS manifests and their media. Failed streams become official-site entries.
+"""Probe public HLS manifests and their media, and report the failures.
+The catalog is never modified: a temporary outage must not remove a channel from the APK.
+Remove a stream from channels.json by hand once it is really gone.
 This checks availability from the build region, not a worldwide playback guarantee.
 No authentication, spoofed headers, decryption, tokens or geographic bypass is used.
 """
@@ -7,6 +9,7 @@ import concurrent.futures
 import datetime
 import gzip
 import json
+import time
 from pathlib import Path
 import urllib.parse
 import urllib.request
@@ -45,17 +48,21 @@ def probe(channel):
         result["reason"]=type(error).__name__+": "+str(error)[:140]
     return result
 
+def check(channel,attempts=3,delay=5):
+    for attempt in range(attempts):
+        result=probe(channel)
+        if result["ok"] or "Encrypted" in result["reason"]:break
+        if attempt+1<attempts:time.sleep(delay)
+    return result
+
 def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        results=list(pool.map(probe,[c for c in catalog if c.get("stream")]))
-    by_id={r["id"]:r for r in results}
-    for channel in catalog:
-        if channel.get("stream") and not by_id[channel["id"]]["ok"]:
-            channel["stream"]=""
-    path.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        results=list(pool.map(check,[c for c in catalog if c.get("stream")]))
     report={"checked_at":datetime.datetime.now(datetime.timezone.utc).isoformat(),"note":"Availability from GitHub runner region only. Playback and third-party permissions are separate.","channels":len(catalog),"in_app":sum(bool(c["stream"]) for c in catalog),"probes":results}
     (root/"stream-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    for item in results:print(item["id"],"OK" if item["ok"] else "OFFICIAL SITE",item["reason"])
+    for item in results:print(item["id"],"OK" if item["ok"] else "FAILED",item["reason"])
+    for item in results:
+        if not item["ok"]:print("::warning::Stream "+item["id"]+" not reachable from the build region: "+item["reason"].replace("\n"," "))
     print("In-app streams:",report["in_app"],"Directory channels:",len(catalog))
 
 if __name__=="__main__":main()

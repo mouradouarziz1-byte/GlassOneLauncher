@@ -88,9 +88,29 @@ public final class DlnaClient {
         String metadata="<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"0\" restricted=\"1\"><dc:title>"+escape(title)+"</dc:title><upnp:class>object.item."+(audio?"audioItem.musicTrack":"videoItem.videoBroadcast")+"</upnp:class><res protocolInfo=\"http-get:*:"+mime+":*\">"+escape(url)+"</res></item></DIDL-Lite>";
         call(device,"SetAVTransportURI","<InstanceID>0</InstanceID><CurrentURI>"+escape(url)+"</CurrentURI><CurrentURIMetaData>"+escape(metadata)+"</CurrentURIMetaData>");send(device,"Play");
     }
-    private static void call(Device device,String action,String arguments) throws Exception {
+    public enum Playback { PLAYING, FAILED, UNKNOWN }
+    /**
+     * Accepting Play does not mean the TV can decode the stream: ask what it is really doing.
+     * TVs report STOPPED for a moment while loading, so only the last answer counts as a failure.
+     */
+    public static Playback confirmPlayback(Device device,int attempts,long intervalMs) throws InterruptedException {
+        Playback last=Playback.UNKNOWN;
+        for(int i=0;i<attempts;i++) {
+            Thread.sleep(intervalMs);
+            try {
+                Element root=xml(call(device,"GetTransportInfo","<InstanceID>0</InstanceID>")).getDocumentElement();
+                String state=value(root,"CurrentTransportState");
+                if("ERROR_OCCURRED".equals(value(root,"CurrentTransportStatus")))return Playback.FAILED;
+                if("PLAYING".equals(state))return Playback.PLAYING;
+                last="STOPPED".equals(state)||"NO_MEDIA_PRESENT".equals(state)?Playback.FAILED:Playback.UNKNOWN;
+            } catch(Exception unsupported) { last=Playback.UNKNOWN; }
+        }
+        return last;
+    }
+    private static String call(Device device,String action,String arguments) throws Exception {
         String result=request(device.control,device.service+"#"+action,envelope(device.service,action,arguments));
         if(!result.trim().isEmpty()&&xml(result).getElementsByTagNameNS("*","Fault").getLength()>0)throw new IOException("Il TV ha rifiutato il comando");
+        return result;
     }
     private static String request(URI uri,String action,String body) throws Exception {
         if(!isLocal(uri))throw new IOException("Consentiti solo dispositivi sulla rete locale");

@@ -555,7 +555,7 @@
     "country": "WORLD",
     "category": "News",
     "official": "https://www.dw.com/ar/",
-    "stream": "https://dwamdstream107.akamaized.net/hls/live/2017969/dwstream107/index.m3u8"
+    "stream": ""
   },
   {
     "id": "trt",

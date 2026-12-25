@@ -1,4 +1,6 @@
 plugins { id("com.android.application") }
+// Permanent signing key, supplied by CI secrets. Without it the build falls back to a throwaway debug key.
+val keystorePath: String? = System.getenv("ARABIA_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
 android {
     namespace = "it.mourad.arabiatv"
     compileSdk = 36
@@ -6,15 +8,28 @@ android {
         applicationId = "it.mourad.arabiatvradio"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildTypes { release { isMinifyEnabled = false } }
+    signingConfigs {
+        if (keystorePath != null) create("permanent") {
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("ARABIA_KEYSTORE_PASSWORD")
+            keyAlias = "arabiatv"
+            keyPassword = System.getenv("ARABIA_KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName(if (keystorePath != null) "permanent" else "debug")
+        }
+    }
     lint { abortOnError = true }
 }
 dependencies {

@@ -11,6 +11,10 @@ import static androidx.test.espresso.matcher.ViewMatchers.*;
 import static org.hamcrest.Matchers.*;
 @RunWith(AndroidJUnit4.class)
 public class SmokeTest {
+    // The language test leaves the app in Arabic: every class starts from a clean state.
+    @org.junit.BeforeClass public static void resetPreferences() {
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("arabia",0).edit().clear().commit();
+    }
     @Rule public ActivityScenarioRule<MainActivity> activity=new ActivityScenarioRule<>(MainActivity.class);
     @Test public void catalogSearchAndEmptyStateWork() {
         onView(withTagValue(is("search"))).perform(replaceText("الجزيرة"),closeSoftKeyboard());
