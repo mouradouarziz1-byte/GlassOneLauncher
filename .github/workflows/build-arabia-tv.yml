@@ -97,7 +97,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: |
-            gradle -p arabia-tv --no-daemon :app:connectedDebugAndroidTest --stacktrace
+            gradle -p arabia-tv --no-daemon :app:connectedDebugAndroidTest || { adb logcat -d -b crash | grep -v "^---" | head -60 | sed "s/^/CRASH /"; exit 1; }
             adb uninstall it.mourad.arabiatvradio || true
             adb install out/ArabiaTV-Radio-*.apk
             adb shell am start -W -n it.mourad.arabiatvradio/it.mourad.arabiatv.MainActivity

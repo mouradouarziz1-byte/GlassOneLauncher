@@ -67,7 +67,8 @@ public final class PlayerActivity extends androidx.activity.ComponentActivity {
             Button source=button(t("↗ Apri la diretta sul sito ufficiale","↗ افتح البث على الموقع الرسمي"));LinearLayout.LayoutParams sourceLayout=new LinearLayout.LayoutParams(-1,dp(48));sourceLayout.setMargins(dp(12),0,dp(12),dp(12));root.addView(source,sourceLayout);chrome.add(source);
             source.setOnClickListener(view->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(official)));}catch(Exception error){status.setText(t("Nessuna app disponibile per aprire il sito.","لا يوجد تطبيق لفتح الموقع."));}});
         }
-        playerView.setFullscreenButtonClickListener(ignored->requestFullscreen(!fullscreen));
+        // setFullscreenButtonState() also calls this listener: without the check the two would loop forever.
+        playerView.setFullscreenButtonClickListener(enabled->{if(enabled!=fullscreen)requestFullscreen(enabled);});
         exitFullscreen=new androidx.activity.OnBackPressedCallback(false){@Override public void handleOnBackPressed(){requestFullscreen(false);}};
         getOnBackPressedDispatcher().addCallback(this,exitFullscreen);
         applyFullscreen(isPhoneLandscape(getResources().getConfiguration()));
