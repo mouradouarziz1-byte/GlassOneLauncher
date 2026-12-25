@@ -106,6 +106,10 @@ jobs:
             adb shell screencap -p /sdcard/arabia-tv.png
             adb pull /sdcard/arabia-tv.png ArabiaTV-screen.png
 
+      - name: Show emulator test results
+        if: always()
+        run: python3 arabia-tv/tools/print_test_failures.py
+
       # Only after every test has passed.
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
