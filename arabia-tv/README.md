@@ -1,4 +1,4 @@
-# Arabia TV + Radio 1.2.0
+# Arabia TV + Radio 1.3.0
 
 Leggere **INTEGRAZIONE-RADIO-TV.md** per la nuova sezione Radio Maroc v2.2, la trasmissione Samsung/DLNA, Smart View, i limiti e il nuovo identificativo di installazione.
 
@@ -14,7 +14,7 @@ App Android nativa, in italiano e arabo, per esplorare 64 canali di emittenti ar
 - Interfaccia araba con RTL e italiano.
 - Player Android Media3 per HLS, selezione del limite di qualità, risparmio dati, rotazione e gestione degli errori.
 - Flussi pubblici selezionati, senza proxy, autenticazione o decrittazione.
-- Collegamento alla pagina ufficiale quando non è disponibile un flusso diretto verificato.
+- Pagina ufficiale dell’emittente mostrata dentro l’app (WebView) quando non è disponibile un flusso diretto.
 - Importazione locale di playlist M3U HTTPS personali, fino a 2 MB / 5.000 voci. Il nuovo import sostituisce il precedente.
 - Nessun login dell’app, nessun sistema pubblicitario, nessun analytics e nessun abbonamento venduto dall’app.
 
@@ -31,7 +31,7 @@ python3 tools/validate_catalog.py
 gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-APK di prova: `app/build/outputs/apk/debug/app-debug.apk`. Il pacchetto è `it.mourad.arabiatvradio`, versione 1.2.0; Android minimo 8.0 / API 26. La build debug è adatta a installazione personale e prove; la pubblicazione su Google Play richiede una release firmata e verifica dei requisiti correnti.
+APK di prova: `app/build/outputs/apk/debug/app-debug.apk`. Il pacchetto è `it.mourad.arabiatvradio`, versione 1.3.0; Android minimo 8.0 / API 26. La build debug è adatta a installazione personale e prove; la pubblicazione su Google Play richiede una release firmata e verifica dei requisiti correnti.
 
 La procedura GitHub esegue anche `tools/verify_streams.py`, conserva `stream-report.json`, verifica la firma dell’APK e avvia le prove dell’interfaccia su emulatore Android. Consultare l’esito effettivo della run prima di considerare questi controlli superati.
 
@@ -62,7 +62,7 @@ Non è inclusa una guida programmi EPG: nessun programma in onda viene inventato
 
 ## Origine del catalogo
 
-Il file `app/src/main/assets/channels.json` conserva per ogni voce la pagina ufficiale. `tools/catalog_seed.py` permette di rigenerare la selezione editoriale. Fra le fonti primarie consultate il 4 novembre 2026:
+Il file `app/src/main/assets/channels.json` conserva per ogni voce la pagina ufficiale. Il file si modifica direttamente. Fra le fonti primarie consultate il 4 novembre 2026:
 
 - [SNRT Live](https://snrtlive.ma/ar/node/4019)
 - [Al Jazeera Live](https://www.aljazeera.net/video/live)

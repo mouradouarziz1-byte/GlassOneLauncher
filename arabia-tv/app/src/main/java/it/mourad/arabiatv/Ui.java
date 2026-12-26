@@ -19,6 +19,13 @@ public final class Ui {
         if(bold)view.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         return view;
     }
+    public static void systemBars(Activity activity,boolean visible) {
+        if(android.os.Build.VERSION.SDK_INT>=30) {
+            android.view.WindowInsetsController bars=activity.getWindow().getInsetsController();if(bars==null)return;
+            bars.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            if(visible)bars.show(WindowInsets.Type.systemBars());else bars.hide(WindowInsets.Type.systemBars());
+        } else activity.getWindow().getDecorView().setSystemUiVisibility(visible?View.SYSTEM_UI_FLAG_VISIBLE:View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
     public static void insets(Activity activity,View root) {
         root.setOnApplyWindowInsetsListener((view,insets)->{
             if(android.os.Build.VERSION.SDK_INT>=30) {

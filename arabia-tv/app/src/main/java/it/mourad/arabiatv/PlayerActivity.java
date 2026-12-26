@@ -64,8 +64,8 @@ public final class PlayerActivity extends androidx.activity.ComponentActivity {
         Button qualityButton=button(t("Qualità","الجودة"));qualityButton.setOnClickListener(view->chooseQuality());LinearLayout.LayoutParams control=new LinearLayout.LayoutParams(0,dp(48),1);control.setMargins(dp(7),0,dp(7),0);controls.addView(qualityButton,control);
         Button full=button(t("Schermo intero","ملء الشاشة"));full.setTag("fullscreen");full.setOnClickListener(view->requestFullscreen(true));controls.addView(full,new LinearLayout.LayoutParams(0,dp(48),1));root.addView(controls);errorControls.add(controls);
         if(Channel.isHttps(official)) {
-            Button source=button(t("↗ Apri la diretta sul sito ufficiale","↗ افتح البث على الموقع الرسمي"));LinearLayout.LayoutParams sourceLayout=new LinearLayout.LayoutParams(-1,dp(48));sourceLayout.setMargins(dp(12),0,dp(12),dp(12));root.addView(source,sourceLayout);chrome.add(source);
-            source.setOnClickListener(view->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(official)));}catch(Exception error){status.setText(t("Nessuna app disponibile per aprire il sito.","لا يوجد تطبيق لفتح الموقع."));}});
+            Button source=button(t("Guarda dalla pagina ufficiale","المشاهدة من الصفحة الرسمية"));LinearLayout.LayoutParams sourceLayout=new LinearLayout.LayoutParams(-1,dp(48));sourceLayout.setMargins(dp(12),0,dp(12),dp(12));root.addView(source,sourceLayout);chrome.add(source);
+            source.setOnClickListener(view->startActivity(new Intent(this,WebPlayerActivity.class).putExtra("title",getIntent().getStringExtra("title")).putExtra("page",official).putExtra("arabic",arabic)));
         }
         // setFullscreenButtonState() also calls this listener: without the check the two would loop forever.
         playerView.setFullscreenButtonClickListener(enabled->{if(enabled!=fullscreen)requestFullscreen(enabled);});
@@ -87,13 +87,7 @@ public final class PlayerActivity extends androidx.activity.ComponentActivity {
     }
     private void applyFullscreen(boolean enabled) {
         fullscreen=enabled;exitFullscreen.setEnabled(enabled);root.setBackgroundColor(enabled?android.graphics.Color.BLACK:Ui.BG);
-        if(android.os.Build.VERSION.SDK_INT>=30) {
-            android.view.WindowInsetsController bars=getWindow().getInsetsController();
-            if(bars!=null) {
-                bars.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                if(enabled)bars.hide(android.view.WindowInsets.Type.systemBars());else bars.show(android.view.WindowInsets.Type.systemBars());
-            }
-        } else getWindow().getDecorView().setSystemUiVisibility(enabled?View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY:View.SYSTEM_UI_FLAG_VISIBLE);
+        Ui.systemBars(this,!enabled);
         playerView.setFullscreenButtonState(enabled);updateChrome();
     }
     /** In full screen only the video stays; after an error the message and Retry come back. */

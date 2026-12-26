@@ -123,7 +123,7 @@
     "country": "TN",
     "category": "General",
     "official": "https://www.wataniatv.tn/",
-    "stream": ""
+    "stream": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania1/chunklist.m3u8"
   },
   {
     "id": "watania2",
@@ -132,7 +132,7 @@
     "country": "TN",
     "category": "General",
     "official": "https://www.wataniatv.tn/",
-    "stream": ""
+    "stream": "https://sw1.tanitweb.net/TunisiaTV/_definst_/watania2/chunklist.m3u8"
   },
   {
     "id": "libyaahrar",
@@ -141,7 +141,7 @@
     "country": "LY",
     "category": "News",
     "official": "https://libyaalahrar.tv/",
-    "stream": ""
+    "stream": "https://stream-hls.castr.net/64490fcefe045f1b63012886/live_22d9a1f0c69c11ee9441219c2cc6d61f/index.fmp4.m3u8"
   },
   {
     "id": "mauritania",
@@ -240,7 +240,7 @@
     "country": "SA",
     "category": "General",
     "official": "https://shahid.mbc.net/ar/livestream",
-    "stream": ""
+    "stream": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-1/15cf99af5de54063fdabfefe66adc075/index.m3u8"
   },
   {
     "id": "mbc2",
@@ -276,7 +276,7 @@
     "country": "SA",
     "category": "General",
     "official": "https://shahid.mbc.net/ar/livestream",
-    "stream": ""
+    "stream": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-drama/2c28a458e2f3253e678b07ac7d13fe71/index.m3u8"
   },
   {
     "id": "mbcmasr",
@@ -285,7 +285,7 @@
     "country": "EG",
     "category": "General",
     "official": "https://shahid.mbc.net/ar/livestream",
-    "stream": ""
+    "stream": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-masr/956eac069c78a35d47245db6cdbb1575/index.m3u8"
   },
   {
     "id": "mbc5",
@@ -294,7 +294,7 @@
     "country": "MA",
     "category": "General",
     "official": "https://shahid.mbc.net/ar/livestream",
-    "stream": ""
+    "stream": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-5/ee6b000cee0629411b666ab26cb13e9b/index.m3u8"
   },
   {
     "id": "mbciraq",
@@ -303,7 +303,7 @@
     "country": "IQ",
     "category": "General",
     "official": "https://shahid.mbc.net/ar/livestream",
-    "stream": ""
+    "stream": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8"
   },
   {
     "id": "arabiya",
@@ -338,7 +338,7 @@
     "arabic": "تلفزيون دبي",
     "country": "AE",
     "category": "General",
-    "official": "https://www.dubaitv.ae/",
+    "official": "https://www.awaan.ae/live/6/%D9%82%D9%86%D8%A7%D8%A9-%D8%AF%D8%A8%D9%8A",
     "stream": ""
   },
   {
@@ -375,7 +375,7 @@
     "country": "QA",
     "category": "Documentary",
     "official": "https://www.aljazeera.net/video/live",
-    "stream": "https://live-hls-web-ajd.getaj.net/AJD/index.m3u8"
+    "stream": "https://live-hls-apps-ajd-fa.getaj.net/AJD/index.m3u8"
   },
   {
     "id": "qatartv",
@@ -402,7 +402,7 @@
     "country": "KW",
     "category": "Sports",
     "official": "https://media.gov.kw/",
-    "stream": ""
+    "stream": "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8"
   },
   {
     "id": "bahrain",
@@ -420,7 +420,7 @@
     "country": "OM",
     "category": "General",
     "official": "https://www.omaninfo.om/",
-    "stream": ""
+    "stream": "https://partneta.cdn.mgmlcdn.com/omantv/smil:omantv.stream.smil/chunklist.m3u8"
   },
   {
     "id": "iraqia",
@@ -429,7 +429,7 @@
     "country": "IQ",
     "category": "General",
     "official": "https://imn.iq/",
-    "stream": ""
+    "stream": "https://imn-live.esite-lab.com/hls/iraqia-general.m3u8"
   },
   {
     "id": "sharqiya",
@@ -447,7 +447,7 @@
     "country": "JO",
     "category": "General",
     "official": "https://www.jrtv.gov.jo/",
-    "stream": ""
+    "stream": "https://jrtv-live.ercdn.net/jordanhd/jordanhd.m3u8"
   },
   {
     "id": "mamlaka",
@@ -483,7 +483,7 @@
     "country": "LB",
     "category": "General",
     "official": "https://www.mtv.com.lb/",
-    "stream": ""
+    "stream": "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mtv-lebanon/b8ebb2a5affb812f1541712adde10e26/index.m3u8"
   },
   {
     "id": "palestine",
@@ -492,7 +492,7 @@
     "country": "PS",
     "category": "General",
     "official": "https://www.pbc.ps/",
-    "stream": ""
+    "stream": "https://pbc.furrera.ps/palestinehd/index.m3u8"
   },
   {
     "id": "syriatv",
@@ -501,7 +501,7 @@
     "country": "SY",
     "category": "General",
     "official": "https://www.syria.tv/",
-    "stream": ""
+    "stream": "https://live.kwikmotion.com/syriatvlive/syriatv.smil/playlist_dvr.m3u8"
   },
   {
     "id": "yemenshabab",
@@ -555,7 +555,7 @@
     "country": "WORLD",
     "category": "News",
     "official": "https://www.dw.com/ar/",
-    "stream": ""
+    "stream": "https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8"
   },
   {
     "id": "trt",
