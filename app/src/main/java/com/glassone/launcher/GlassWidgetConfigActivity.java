@@ -192,7 +192,7 @@ public class GlassWidgetConfigActivity extends Activity {
 
         preview.removeAllViews();
         View widget = GlassWidgetRenderer.buildLayout(
-                this, R.layout.widget_medium, prefs, LocalDate.now(), battery).apply(this, preview);
+                this, R.layout.widget_medium, false, prefs, LocalDate.now(), battery).apply(this, preview);
         preview.addView(widget);
         // L'anteprima è solo da guardare: un velo trasparente ferma i tocchi.
         View shield = new View(this);

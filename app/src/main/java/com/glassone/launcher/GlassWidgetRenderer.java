@@ -14,6 +14,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
 import android.util.SizeF;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -116,14 +117,17 @@ final class GlassWidgetRenderer {
     /** Un layout per fascia di dimensione: la Home usa il più grande che entra nel widget. */
     static RemoteViews build(Context c, GlassWidgetPrefs prefs, LocalDate today, Battery battery) {
         Map<SizeF, RemoteViews> sizes = new HashMap<>();
-        sizes.put(new SizeF(110, 110), buildLayout(c, R.layout.widget_small, prefs, today, battery));
-        sizes.put(new SizeF(250, 110), buildLayout(c, R.layout.widget_medium, prefs, today, battery));
-        sizes.put(new SizeF(250, 205), buildLayout(c, R.layout.widget_medium_tall, prefs, today, battery));
-        sizes.put(new SizeF(250, 290), buildLayout(c, R.layout.widget_large, prefs, today, battery));
+        sizes.put(new SizeF(110, 110), buildLayout(c, R.layout.widget_small, true, prefs, today, battery));
+        sizes.put(new SizeF(110, 152), buildLayout(c, R.layout.widget_small, false, prefs, today, battery));
+        sizes.put(new SizeF(250, 110), buildLayout(c, R.layout.widget_medium, true, prefs, today, battery));
+        sizes.put(new SizeF(250, 152), buildLayout(c, R.layout.widget_medium, false, prefs, today, battery));
+        sizes.put(new SizeF(250, 205), buildLayout(c, R.layout.widget_medium_tall, false, prefs, today, battery));
+        sizes.put(new SizeF(250, 340), buildLayout(c, R.layout.widget_large, false, prefs, today, battery));
         return new RemoteViews(sizes);
     }
 
-    static RemoteViews buildLayout(Context c, int layout, GlassWidgetPrefs prefs,
+    /** compact: versione per altezze ridotte, senza mese scritto e con testi più piccoli. */
+    static RemoteViews buildLayout(Context c, int layout, boolean compact, GlassWidgetPrefs prefs,
                                    LocalDate today, Battery battery) {
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         Palette p = new Palette(prefs.theme);
@@ -142,6 +146,8 @@ final class GlassWidgetRenderer {
         p.color(v, R.id.widget_weekday, "setTextColor", accentLight, accentDark);
         v.setTextViewText(R.id.widget_day, String.valueOf(today.getDayOfMonth()));
         primary(p, v, R.id.widget_day);
+        textSize(v, R.id.widget_day, compact ? 28 : 50);
+        v.setViewVisibility(R.id.widget_month, compact ? View.GONE : View.VISIBLE);
         String month = format(today, "LLLL yyyy");
         v.setTextViewText(R.id.widget_month,
                 Character.toUpperCase(month.charAt(0)) + month.substring(1));
@@ -156,12 +162,18 @@ final class GlassWidgetRenderer {
             secondary(p, v, R.id.widget_week);
         }
         if (layout != R.layout.widget_small) {
-            bindGrid(p, v, today, accentLight, accentDark, layout == R.layout.widget_large
-                    ? R.drawable.widget_today_large : R.drawable.widget_today_small);
+            // Nella versione compatta le righe sono troppo basse per il cerchio: oggi è solo colorato.
+            int todayBackground = compact ? 0 : layout == R.layout.widget_large
+                    ? R.drawable.widget_today_large : R.drawable.widget_today_small;
+            if (layout == R.layout.widget_medium) {
+                for (int id : HEADERS) textSize(v, id, compact ? 9 : 10);
+                for (int id : CELLS) textSize(v, id, compact ? 10 : 11.5f);
+            }
+            bindGrid(p, v, today, accentLight, accentDark, todayBackground);
         }
         // Nel 4x2 lo spazio è poco: "In carica" è già indicato dal fulmine.
         bindBattery(c, p, v, battery, accentLight, accentDark,
-                layout == R.layout.widget_small || layout == R.layout.widget_large);
+                layout == R.layout.widget_small || layout == R.layout.widget_large, compact);
         return v;
     }
 
@@ -185,8 +197,12 @@ final class GlassWidgetRenderer {
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 v.setTextViewText(id, bold);
                 v.setInt(id, "setBackgroundResource", todayBackground);
-                p.tint(v, id, "setBackgroundTintList", accentLight, accentDark);
-                p.color(v, id, "setTextColor", 0xFFFFFFFF, 0xFF0B1230);
+                if (todayBackground == 0) {
+                    p.color(v, id, "setTextColor", accentLight, accentDark);
+                } else {
+                    p.tint(v, id, "setBackgroundTintList", accentLight, accentDark);
+                    p.color(v, id, "setTextColor", 0xFFFFFFFF, 0xFF0B1230);
+                }
             } else {
                 // La Home può riusare le view esistenti: va tolta l'evidenza di ieri.
                 v.setTextViewText(id, number);
@@ -201,7 +217,8 @@ final class GlassWidgetRenderer {
     }
 
     private static void bindBattery(Context c, Palette p, RemoteViews v, Battery b,
-                                    int accentLight, int accentDark, boolean showCharging) {
+                                    int accentLight, int accentDark, boolean showCharging,
+                                    boolean compact) {
         boolean known = b.level >= 0;
         boolean low = known && !b.charging && b.level <= LOW_BATTERY;
 
@@ -214,7 +231,7 @@ final class GlassWidgetRenderer {
                 ? c.getString(R.string.widget_battery_level, b.level)
                 : c.getString(R.string.widget_battery_missing));
         primary(p, v, R.id.widget_battery_level);
-        v.setTextViewText(R.id.widget_battery_status, b.charging && !showCharging ? "" : status);
+        v.setTextViewText(R.id.widget_battery_status, compact || (b.charging && !showCharging) ? "" : status);
         secondary(p, v, R.id.widget_battery_status);
 
         v.setImageViewResource(R.id.widget_battery_icon, !known ? R.drawable.ic_widget_battery_unknown
@@ -234,6 +251,10 @@ final class GlassWidgetRenderer {
         v.setContentDescription(R.id.widget_battery, description);
         v.setOnClickPendingIntent(R.id.widget_battery,
                 activity(c, 2, new Intent(Intent.ACTION_POWER_USAGE_SUMMARY)));
+    }
+
+    private static void textSize(RemoteViews v, int id, float dp) {
+        v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp);
     }
 
     private static void primary(Palette p, RemoteViews v, int id) {
