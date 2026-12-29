@@ -6,8 +6,13 @@ import java.util.Locale;
 
 /** Plain Java model, independently tested without Android. */
 public final class Channel {
-    public final String id, name, arabic, country, category, official, stream;
+    public final String id, name, arabic, country, category, official, stream, backup, access;
     public Channel(String id, String name, String arabic, String country, String category, String official, String stream) {
+        this(id,name,arabic,country,category,official,stream,"","");
+    }
+    /** backup: second page of the broadcaster. access: known limit of the page (account, geo, none, language) or empty. */
+    public Channel(String id, String name, String arabic, String country, String category, String official, String stream, String backup, String access) {
+        this.backup=backup; this.access=access;
         this.id=id; this.name=name; this.arabic=arabic; this.country=country;
         this.category=category; this.official=official; this.stream=stream;
     }

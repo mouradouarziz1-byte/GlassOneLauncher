@@ -204,7 +204,7 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
         stopService(new Intent(this,com.mourad.radiomaroc.RadioService.class));
         markRecent(channel);
         startActivity(new Intent(this,PlayerActivity.class).putExtra("title",arabic?channel.arabic:channel.name)
-            .putExtra("stream",channel.stream).putExtra("official",channel.official).putExtra("arabic",arabic));
+            .putExtra("stream",channel.stream).putExtra("official",channel.official).putExtra("backup",channel.backup).putExtra("access",channel.access).putExtra("arabic",arabic));
     }
     private void details(Channel channel) {
         String message=countryLabel(channel.country)+"\n\n"+t("La disponibilità dipende dall’emittente e dal Paese. Alcuni servizi richiedono un account o un abbonamento.","يتوقف التوفر على القناة والدولة. قد تتطلب بعض الخدمات حساباً أو اشتراكاً.");
@@ -218,7 +218,7 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
         if(!Channel.isHttps(channel.official))return;
         stopService(new Intent(this,com.mourad.radiomaroc.RadioService.class));
         markRecent(channel);
-        startActivity(new Intent(this,WebPlayerActivity.class).putExtra("title",arabic?channel.arabic:channel.name).putExtra("page",channel.official).putExtra("arabic",arabic));
+        startActivity(new Intent(this,WebPlayerActivity.class).putExtra("title",arabic?channel.arabic:channel.name).putExtra("page",channel.official).putExtra("backup",channel.backup).putExtra("access",channel.access).putExtra("arabic",arabic));
     }
     private void renderSettings() {
         ScrollView scroll=new ScrollView(this);LinearLayout content=column();content.setPadding(dp(22),dp(18),dp(22),dp(30));scroll.addView(content);body.addView(scroll);
@@ -232,7 +232,7 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
         panel(content,t("Preferiti privati, nessun account","مفضلة خاصة، دون حساب"),t("Preferiti, cronologia e playlist rimangono sul dispositivo. La visione contatta l’emittente o il suo fornitore video. Una volta al giorno l’app scarica da GitHub l’elenco aggiornato dei canali. Nessun sistema pubblicitario o analytics è incluso nell’app.","تُحفظ المفضلة والسجل والقائمة على الجهاز. تتصل المشاهدة بالقناة أو بمزود الفيديو. ينزّل التطبيق مرة يومياً قائمة القنوات المحدّثة من GitHub. لا يحتوي التطبيق على إعلانات أو أدوات تحليل."));
         Button clear=button(t("Cancella preferiti e cronologia","مسح المفضلة والسجل"),Ui.MUTED);content.addView(clear,new LinearLayout.LayoutParams(-1,dp(50)));
         clear.setOnClickListener(view->new AlertDialog.Builder(this).setMessage(t("Cancellare preferiti e cronologia?","هل تريد مسح المفضلة والسجل؟")).setNegativeButton(t("Annulla","إلغاء"),null).setPositiveButton(t("Cancella","مسح"),(d,w)->{favorites.clear();recent.clear();preferences.edit().remove("favorites").remove("recent").apply();toast(t("Dati cancellati","تم مسح البيانات"));}).show());
-        TextView version=text("ARABIA TV + RADIO 1.3.0\n"+t("Progetto indipendente · Nessuna affiliazione con le emittenti.","مشروع مستقل · غير تابع للقنوات."),11,Ui.MUTED,false);version.setPadding(0,dp(26),0,0);content.addView(version);
+        TextView version=text("ARABIA TV + RADIO 1.4.0\n"+t("Progetto indipendente · Nessuna affiliazione con le emittenti.","مشروع مستقل · غير تابع للقنوات."),11,Ui.MUTED,false);version.setPadding(0,dp(26),0,0);content.addView(version);
     }
     private void panel(LinearLayout parent,String title,String description) {
         TextView heading=text(title,17,Ui.TEXT,true);heading.setPadding(0,0,0,dp(9));parent.addView(heading);
@@ -272,7 +272,10 @@ public final class MainActivity extends androidx.activity.ComponentActivity {
         @Override public void onBindViewHolder(ChannelHolder holder,int position) {
             Channel channel=visible.get(position);String compact=channel.name.replaceAll("[^A-Za-z0-9]","");if(compact.length()>3)compact=compact.substring(0,3);
             holder.monogram.setText(compact.toUpperCase(java.util.Locale.ROOT));holder.arName.setText(channel.arabic);holder.latin.setText(channel.name);
-            holder.location.setText(countryLabel(channel.country));holder.availability.setText(channel.stream.isEmpty()?t("▶  IN APP · PAGINA UFFICIALE","▶  الصفحة الرسمية داخل التطبيق"):t("▶  DIRETTA IMMEDIATA","▶  بث فوري"));
+            holder.location.setText(countryLabel(channel.country));holder.availability.setText(!channel.stream.isEmpty()?t("▶  DIRETTA IMMEDIATA","▶  بث فوري"):
+                channel.access.equals("account")?t("▶  IN APP · RICHIEDE ACCOUNT","▶  داخل التطبيق · يتطلب حساباً"):
+                channel.access.equals("none")?t("SOLO SITO UFFICIALE · SENZA DIRETTA","الموقع الرسمي فقط · بدون بث"):
+                t("▶  IN APP · PAGINA UFFICIALE","▶  الصفحة الرسمية داخل التطبيق"));
             holder.star.setText(favorites.contains(channel.id)?"★":"☆");holder.star.setTextColor(favorites.contains(channel.id)?Ui.ACCENT:Ui.MUTED);
             holder.star.setContentDescription((favorites.contains(channel.id)?t("Rimuovi dai preferiti: ","إزالة من المفضلة: "):t("Aggiungi ai preferiti: ","إضافة إلى المفضلة: "))+channel.name);
             holder.star.setOnClickListener(view->favorite(channel));holder.itemView.setOnClickListener(view->open(channel));holder.itemView.setOnLongClickListener(view->{details(channel);return true;});

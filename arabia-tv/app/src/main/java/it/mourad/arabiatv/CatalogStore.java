@@ -67,9 +67,9 @@ public final class CatalogStore {
         JSONArray items=new JSONArray(text); List<Channel> channels=new ArrayList<>();
         for(int i=0;i<items.length();i++) {
             JSONObject item=items.getJSONObject(i);
-            String official=item.optString("official"),stream=item.optString("stream");
+            String official=item.optString("official"),stream=item.optString("stream"),backup=item.optString("backup");
             channels.add(new Channel(item.getString("id"),item.getString("name"),item.getString("arabic"),
-                item.getString("country"),item.getString("category"),Channel.isHttps(official)?official:"",Channel.isHttps(stream)?stream:""));
+                item.getString("country"),item.getString("category"),Channel.isHttps(official)?official:"",Channel.isHttps(stream)?stream:"",Channel.isHttps(backup)?backup:"",item.optString("access")));
         }
         return channels;
     }

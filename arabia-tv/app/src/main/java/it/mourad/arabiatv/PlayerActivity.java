@@ -65,7 +65,7 @@ public final class PlayerActivity extends androidx.activity.ComponentActivity {
         Button full=button(t("Schermo intero","ملء الشاشة"));full.setTag("fullscreen");full.setOnClickListener(view->requestFullscreen(true));controls.addView(full,new LinearLayout.LayoutParams(0,dp(48),1));root.addView(controls);errorControls.add(controls);
         if(Channel.isHttps(official)) {
             Button source=button(t("Guarda dalla pagina ufficiale","المشاهدة من الصفحة الرسمية"));LinearLayout.LayoutParams sourceLayout=new LinearLayout.LayoutParams(-1,dp(48));sourceLayout.setMargins(dp(12),0,dp(12),dp(12));root.addView(source,sourceLayout);chrome.add(source);
-            source.setOnClickListener(view->startActivity(new Intent(this,WebPlayerActivity.class).putExtra("title",getIntent().getStringExtra("title")).putExtra("page",official).putExtra("arabic",arabic)));
+            source.setOnClickListener(view->openOfficial(false));
         }
         // setFullscreenButtonState() also calls this listener: without the check the two would loop forever.
         playerView.setFullscreenButtonClickListener(enabled->{if(enabled!=fullscreen)requestFullscreen(enabled);});
@@ -120,11 +120,26 @@ public final class PlayerActivity extends androidx.activity.ComponentActivity {
                 if(error.errorCode==PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                     player.seekToDefaultPosition();player.prepare();return; // Paused for too long: rejoin the live edge.
                 }
+                if(refused(error)&&Channel.isHttps(official)&&!isFinishing()){openOfficial(true);return;}
                 progress.setVisibility(View.GONE);updateChrome();
                 status.setText(Channel.isHttps(official)?t("Diretta non disponibile. Riprova o apri il sito ufficiale. Il canale potrebbe applicare limiti territoriali.","البث غير متاح. أعد المحاولة أو افتح الموقع الرسمي. قد تطبق القناة قيوداً جغرافية."):t("Diretta non disponibile. Controlla la rete e l’indirizzo nella tua playlist.","البث غير متاح. تحقق من الشبكة وعنوان البث في قائمتك."));
             }
         });
         player.prepare();player.setPlayWhenReady(playWhenReady);
+    }
+    /** The stream itself is refused or gone (country limits, moved address): not a problem of the user's network. */
+    static boolean refused(PlaybackException error) {
+        switch(error.errorCode) {
+            case PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS:
+            case PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND:
+            case PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE:
+            case PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED:return true;
+            default:return false;
+        }
+    }
+    private void openOfficial(boolean replace) {
+        startActivity(new Intent(this,WebPlayerActivity.class).putExtras(getIntent()).putExtra("page",official).putExtra("fallback",replace));
+        if(replace)finish();
     }
     private void chooseQuality() {
         String[] options={t("Automatica","تلقائية"),t("Risparmio dati · fino a 480p","توفير البيانات · حتى 480p"),t("Fino a 720p","حتى 720p"),t("Fino a 1080p","حتى 1080p")};
