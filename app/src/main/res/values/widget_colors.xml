@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colori predefiniti del widget: usati da anteprima e tema automatico. -->
+<resources>
+    <color name="widget_tint">#E8F1FF</color>
+    <color name="widget_text">#0B1230</color>
+    <color name="widget_text_secondary">#D90B1230</color>
+    <color name="widget_text_muted">#990B1230</color>
+    <color name="widget_track">#330B1230</color>
+    <color name="widget_accent">#0F479E</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+</resources>

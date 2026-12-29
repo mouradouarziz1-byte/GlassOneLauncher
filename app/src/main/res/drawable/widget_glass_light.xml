@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vetro: gradiente diagonale come glassPanel() del launcher, con bordo chiaro. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#99FFFFFF" android:endColor="#1FFFFFFF" />
+    <stroke android:width="1dp" android:color="#D0FFFFFF" />
+    <corners android:radius="@android:dimen/system_app_widget_background_radius" />
+</shape>

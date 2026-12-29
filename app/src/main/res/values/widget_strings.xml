@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Data, calendario e batteria</string>
+    <string name="widget_description">Data di oggi, calendario del mese e livello della batteria in stile vetro.</string>
+    <string name="widget_week">Settimana %1$d</string>
+    <string name="widget_calendar_description">%1$s. Tocca per aprire il calendario.</string>
+    <string name="widget_battery_level">%1$d%%</string>
+    <string name="widget_battery_charging">In carica</string>
+    <string name="widget_battery_low">Scarica</string>
+    <string name="widget_battery_missing">—</string>
+    <string name="widget_battery_unavailable">Non disp.</string>
+    <string name="widget_battery_description">Batteria al %1$d%%</string>
+    <string name="widget_battery_description_status">Batteria al %1$d%%, %2$s</string>
+    <string name="widget_battery_description_missing">Livello della batteria non disponibile</string>
+    <string name="widget_battery_preview">Batteria al 78%</string>
+    <string name="widget_config_title">Widget Glass One</string>
+    <string name="widget_config_theme">Tema</string>
+    <string name="widget_config_theme_auto">Automatico</string>
+    <string name="widget_config_theme_light">Chiaro</string>
+    <string name="widget_config_theme_dark">Scuro</string>
+    <string name="widget_config_color">Colore</string>
+    <string name="widget_config_transparency">Trasparenza: %1$d%%</string>
+    <string name="widget_config_save">Salva</string>
+    <string-array name="widget_accent_names">
+        <item>Azzurro</item>
+        <item>Viola</item>
+        <item>Verde acqua</item>
+        <item>Arancione</item>
+        <item>Neutro</item>
+    </string-array>
+</resources>
