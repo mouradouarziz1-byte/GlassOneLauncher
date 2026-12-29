@@ -81,3 +81,7 @@ L’app usa Internet, lo stato Wi-Fi e il multicast (ricerca del TV), le notific
 ## Licenza
 
 Codice originale: MIT. Canali, marchi, programmi e servizi esterni conservano i propri diritti e condizioni. Il codice non concede licenze sulle trasmissioni.
+
+## Versione per TV Samsung
+
+La cartella `tizen` contiene l'app per i televisori Samsung (Tizen, dal 2016). Usa gli stessi canali e le stesse radio della versione Android: `python3 tools/build_tizen.py` crea il pacchetto in `tizen/build`, `node tools/test_tizen.js tizen/build` la prova con una TV simulata (serve Playwright). Installazione: `tizen/INSTALLAZIONE.md`.

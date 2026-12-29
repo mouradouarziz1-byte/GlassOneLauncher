@@ -46,6 +46,7 @@ jobs:
           python3 -m unittest discover -s tools -p "test_*.py" -v
           python3 tools/validate_catalog.py
           python3 tools/verify_streams.py
+          python3 tools/build_tizen.py
 
       - name: Prepare signing key
         env:
