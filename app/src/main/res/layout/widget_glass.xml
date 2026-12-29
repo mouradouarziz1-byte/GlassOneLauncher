@@ -2,8 +2,8 @@
 <!-- Strati che simulano il vetro smerigliato: nessuna sfocatura reale. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
     <ImageView android:id="@+id/widget_tint" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:alpha="0.75" android:importantForAccessibility="no" android:scaleType="fitXY"
-        android:src="@drawable/widget_tint" android:tint="@color/widget_tint" />
+        android:importantForAccessibility="no" android:scaleType="fitXY"
+        android:src="@drawable/widget_tint" android:tint="@color/widget_tint" android:tintMode="src_in" />
     <ImageView android:id="@+id/widget_reflection" android:layout_width="match_parent" android:layout_height="match_parent"
         android:importantForAccessibility="no" android:scaleType="fitXY" android:src="@drawable/widget_reflection" />
     <ImageView android:id="@+id/widget_glass" android:layout_width="match_parent" android:layout_height="match_parent"

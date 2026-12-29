@@ -143,6 +143,7 @@ public class GlassWidgetConfigActivity extends Activity {
         SeekBar bar = new SeekBar(this);
         bar.setMax(GlassWidgetPrefs.MAX_TRANSPARENCY);
         bar.setProgress(prefs.transparency);
+        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x99FFFFFF));
         bar.setContentDescription(getString(R.string.widget_config_transparency, prefs.transparency));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int value, boolean user) {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Colori predefiniti del widget: usati da anteprima e tema automatico. -->
 <resources>
-    <color name="widget_tint">#0A1024</color>
+    <color name="widget_tint">#D40A1024</color>
     <color name="widget_text">#FFFFFF</color>
     <color name="widget_text_secondary">#D9FFFFFF</color>
     <color name="widget_text_muted">#99FFFFFF</color>

@@ -33,6 +33,7 @@ final class GlassWidgetRenderer {
     static final int[] ACCENT_LIGHT = {0xFF0F479E, 0xFF5A2BA8, 0xFF07564C, 0xFF7E3600, 0xFF0B1230};
 
     private static final int LOW_BATTERY = 15;
+    private static final float DARK_GLASS_FACTOR = 0.68f;
 
     private static final int[] HEADERS = {
             R.id.widget_h0, R.id.widget_h1, R.id.widget_h2, R.id.widget_h3,
@@ -135,8 +136,11 @@ final class GlassWidgetRenderer {
         int accentDark = ACCENT_DARK[prefs.accent];
 
         // Vetro
-        p.color(v, R.id.widget_tint, "setColorFilter", 0xFFE8F1FF, 0xFF0A1024);
-        v.setFloat(R.id.widget_tint, "setAlpha", 1f - prefs.transparency / 100f);
+        // Il vetro scuro è più pieno: su uno sfondo bianco le scritte colorate sparirebbero.
+        float transparency = prefs.transparency / 100f;
+        p.tint(v, R.id.widget_tint, "setImageTintList",
+                withAlpha(0xE8F1FF, 1f - transparency),
+                withAlpha(0x0A1024, 1f - transparency * DARK_GLASS_FACTOR));
         p.image(c, v, R.id.widget_glass, R.drawable.widget_glass_light, R.drawable.widget_glass_dark);
         p.image(c, v, R.id.widget_reflection,
                 R.drawable.widget_reflection_light, R.drawable.widget_reflection_dark);
@@ -171,9 +175,9 @@ final class GlassWidgetRenderer {
             }
             bindGrid(p, v, today, accentLight, accentDark, todayBackground);
         }
-        // Nel 4x2 lo spazio è poco: "In carica" è già indicato dal fulmine.
+        // Dove lo spazio è poco lo stato è indicato solo da icona, barra e descrizione per TalkBack.
         bindBattery(c, p, v, battery, accentLight, accentDark,
-                layout == R.layout.widget_small || layout == R.layout.widget_large, compact);
+                !compact && (layout == R.layout.widget_small || layout == R.layout.widget_large));
         return v;
     }
 
@@ -217,8 +221,7 @@ final class GlassWidgetRenderer {
     }
 
     private static void bindBattery(Context c, Palette p, RemoteViews v, Battery b,
-                                    int accentLight, int accentDark, boolean showCharging,
-                                    boolean compact) {
+                                    int accentLight, int accentDark, boolean showStatus) {
         boolean known = b.level >= 0;
         boolean low = known && !b.charging && b.level <= LOW_BATTERY;
 
@@ -231,7 +234,7 @@ final class GlassWidgetRenderer {
                 ? c.getString(R.string.widget_battery_level, b.level)
                 : c.getString(R.string.widget_battery_missing));
         primary(p, v, R.id.widget_battery_level);
-        v.setTextViewText(R.id.widget_battery_status, compact || (b.charging && !showCharging) ? "" : status);
+        v.setTextViewText(R.id.widget_battery_status, showStatus ? status : "");
         secondary(p, v, R.id.widget_battery_status);
 
         v.setImageViewResource(R.id.widget_battery_icon, !known ? R.drawable.ic_widget_battery_unknown
@@ -251,6 +254,10 @@ final class GlassWidgetRenderer {
         v.setContentDescription(R.id.widget_battery, description);
         v.setOnClickPendingIntent(R.id.widget_battery,
                 activity(c, 2, new Intent(Intent.ACTION_POWER_USAGE_SUMMARY)));
+    }
+
+    private static int withAlpha(int rgb, float alpha) {
+        return Math.round(alpha * 255) << 24 | rgb;
     }
 
     private static void textSize(RemoteViews v, int id, float dp) {
